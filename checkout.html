@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Checkout | Bowwao</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Inter, Arial, sans-serif;
+      background: #0b0f14;
+      color: #eaf2ff;
+    }
+    a { text-decoration: none; color: inherit; }
+    .container {
+      width: min(800px, 90%);
+      margin: 40px auto;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      background: #111;
+      padding: 12px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 50;
+    }
+    .brand { font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .navlinks { display: flex; gap: 20px; }
+    .navlinks a { padding: 6px 12px; border-radius: 6px; }
+    .navlinks a:hover { background: #222; }
+    h1, h2 { margin-bottom: 15px; }
+    .section {
+      background: #111;
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+    }
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+    input, select {
+      padding: 12px;
+      border-radius: 8px;
+      border: none;
+      outline: none;
+    }
+    button {
+      padding: 14px;
+      border: none;
+      border-radius: 8px;
+      background: #7c3aed;
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #6931d4;
+    }
+    footer {
+      background: #111;
+      text-align: center;
+      padding: 20px;
+      font-size: 14px;
+      color: #aaa;
+      margin-top: 40px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header>
+    <div class="brand">🐶 Bowwao</div>
+    <nav class="navlinks">
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- Order Summary -->
+    <section class="section">
+      <h1>Order Summary</h1>
+      <div id="order-summary"></div>
+      <p><strong>Total: ₹<span id="order-total">0</span></strong></p>
+    </section>
+
+    <!-- Customer Information -->
+    <section class="section">
+      <h2>Shipping Details</h2>
+      <form id="checkout-form">
+        <input type="text" name="name" placeholder="Full Name" required />
+        <input type="text" name="address" placeholder="Address" required />
+        <input type="text" name="city" placeholder="City" required />
+        <input type="text" name="pincode" placeholder="Pincode" required />
+        <input type="tel" name="phone" placeholder="Phone Number" required />
+        <input type="email" name="email" placeholder="Email Address" required />
+
+        <h2>Payment Method</h2>
+        <select name="payment" required>
+          <option value="">Select Payment Method</option>
+          <option value="cod">Cash on Delivery</option>
+          <option value="upi">UPI</option>
+          <option value="card">Credit/Debit Card</option>
+        </select>
+
+        <button type="submit">Place Order</button>
+      </form>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    © 2025 Bowwao. All Rights Reserved.
+  </footer>
+
+  <script>
+    // Load cart from localStorage
+    const cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+    const summaryDiv = document.getElementById("order-summary");
+    const totalSpan = document.getElementById("order-total");
+    let total = 0;
+
+    if (cart.length === 0) {
+      summaryDiv.innerHTML = "<p>Your cart is empty.</p>";
+    } else {
+      cart.forEach(item => {
+        total += item.price * item.qty;
+        summaryDiv.innerHTML += `
+          <div class="cart-item">
+            <span>${item.name} (x${item.qty})</span>
+            <span>₹${item.price * item.qty}</span>
+          </div>
+        `;
+      });
+      totalSpan.textContent = total;
+    }
+
+    // Handle checkout form
+    document.getElementById("checkout-form").addEventListener("submit", function(e){
+      e.preventDefault();
+      if (cart.length === 0) {
+        alert("Your cart is empty!");
+        return;
+      }
+      alert("✅ Order placed successfully! Thank you for shopping with Bowwao 🐶");
+      localStorage.removeItem("cart"); // clear cart
+      window.location.href = "index.html"; // redirect back to home
+    });
+  </script>
+</body>
+</html>

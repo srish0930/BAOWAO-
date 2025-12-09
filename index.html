@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bowwao | Healthy Dog Food & Care</title>
+  <style>
+    body{margin:0;font-family:Inter,Arial,sans-serif;background:#0b0f14;color:#eaf2ff}
+    a{text-decoration:none;color:inherit}
+    .container{width:min(1200px,90%);margin:0 auto}
+    header{position:sticky;top:0;background:#111;padding:12px 0;display:flex;justify-content:space-between;align-items:center;z-index:50}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px}
+    .navlinks{display:flex;gap:20px}
+    .navlinks a{padding:6px 12px;border-radius:6px;transition:.2s}
+    .navlinks a:hover{background:#222}
+    .btn{padding:8px 14px;border-radius:8px;border:0;cursor:pointer;font-weight:600}
+    .btn.primary{background:#7c3aed;color:#fff}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin-top:20px}
+    .product{background:#111;border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+    .product .img{aspect-ratio:16/11;display:grid;place-items:center;font-size:48px;background:#222}
+    .product .body{padding:12px;display:flex;flex-direction:column;gap:8px}
+    .price-row{display:flex;justify-content:space-between;align-items:center}
+    /* Hero Section */
+    .hero{background:url('https://images.unsplash.com/photo-1619983081634-d4b4f8ed7e27?auto=format&fit=crop&w=1200&q=80') center/cover no-repeat;height:60vh;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;position:relative}
+    .hero::after{content:"";position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5)}
+    .hero-content{position:relative;z-index:1}
+    .hero h1{font-size:2.5rem;margin-bottom:10px}
+    .hero p{font-size:1.2rem;margin-bottom:20px}
+    /* Cart */
+    .cart-sidebar{position:fixed;right:-400px;top:0;width:320px;height:100%;background:#111;color:#fff;box-shadow:-4px 0 10px rgba(0,0,0,0.4);transition:.3s;padding:20px;display:flex;flex-direction:column;z-index:100}
+    .cart-sidebar.open{right:0}
+    .cart-items{flex:1;overflow-y:auto;margin:10px 0}
+    .cart-item{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+    .cart-item button{background:none;border:none;color:#f87171;cursor:pointer;font-size:16px}
+    .cart-footer{border-top:1px solid #333;padding-top:10px}
+    /* Footer */
+    footer{background:#111;padding:20px;margin-top:40px;text-align:center;font-size:14px;color:#aaa}
+    footer a{color:#7c3aed;margin:0 8px}
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header>
+    <div class="brand">🐶 Bowwao</div>
+    <nav class="navlinks">
+      <a href="#products">Dog Food</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+      <a class="btn primary" href="javascript:void(0)" onclick="toggleCart()">Cart 🛒 (<span id="cart-count">0</span>)</a>
+    </nav>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-content">
+      <h1>Healthy Food, Happy Dogs</h1>
+      <p>Wholesome meals crafted with love for your furry friends.</p>
+      <a href="#products" class="btn primary">Shop Now</a>
+    </div>
+  </section>
+
+  <!-- Products -->
+  <main class="container" id="products">
+    <h2>Dog Food Favourites</h2>
+    <div class="grid">
+      <article class="product">
+        <div class="img">🥩</div>
+        <div class="body">
+          <h3>Chicken & Pumpkin Meal</h3>
+          <p>High-protein, tummy-friendly recipe for everyday vitality.</p>
+          <div class="price-row">
+            <span>₹349</span>
+            <button class="btn primary" onclick="addToCart('Chicken & Pumpkin Meal',349)">Add</button>
+          </div>
+        </div>
+      </article>
+      <article class="product">
+        <div class="img">🐟</div>
+        <div class="body">
+          <h3>Salmon & Brown Rice</h3>
+          <p>Omega-rich for a glossy coat and healthy joints.</p>
+          <div class="price-row">
+            <span>₹399</span>
+            <button class="btn primary" onclick="addToCart('Salmon & Brown Rice',399)">Add</button>
+          </div>
+        </div>
+      </article>
+      <article class="product">
+        <div class="img">🥕</div>
+        <div class="body">
+          <h3>Lamb & Veggie Delight</h3>
+          <p>Gentle on sensitive stomachs, full of flavour.</p>
+          <div class="price-row">
+            <span>₹379</span>
+            <button class="btn primary" onclick="addToCart('Lamb & Veggie Delight',379)">Add</button>
+          </div>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <!-- Cart Sidebar -->
+  <aside id="cart" class="cart-sidebar">
+    <h2>Your Cart</h2>
+    <div class="cart-items" id="cart-items"></div>
+    <div class="cart-footer">
+      <p>Total: ₹<span id="cart-total">0</span></p>
+      <button class="btn primary" onclick="checkout()">Checkout</button>
+    </div>
+  </aside>
+
+  <!-- Footer -->
+  <footer>
+    <p>© 2025 Bowwao. All rights reserved.</p>
+    <p>
+      <a href="privacy.html">Privacy Policy</a> | 
+      <a href="terms.html">Terms</a>
+    </p>
+  </footer>
+
+  <!-- Script -->
+  <script>
+    let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+    function addToCart(name, price){
+      cart.push({name, price});
+      saveCart();
+      updateCart();
+    }
+
+    function removeFromCart(index){
+      cart.splice(index,1);
+      saveCart();
+      updateCart();
+    }
+
+    function updateCart(){
+      document.getElementById('cart-count').textContent = cart.length;
+      let itemsDiv = document.getElementById('cart-items');
+      itemsDiv.innerHTML = '';
+      let total = 0;
+      cart.forEach((item, i)=>{
+        total += item.price;
+        itemsDiv.innerHTML += `
+          <div class='cart-item'>
+            <span>${item.name}</span>
+            <span>₹${item.price}</span>
+            <button onclick="removeFromCart(${i})">❌</button>
+          </div>`;
+      });
+      document.getElementById('cart-total').textContent = total;
+    }
+
+    function toggleCart(){
+      document.getElementById('cart').classList.toggle('open');
+    }
+
+    function checkout(){
+      if(cart.length===0){alert('Cart is empty');return;}
+      window.location.href = "checkout.html";
+    }
+
+    function saveCart(){
+      localStorage.setItem("cart", JSON.stringify(cart));
+    }
+
+    // initialize
+    updateCart();
+  </script>
+</body>
+</html>
